@@ -1,3 +1,29 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  addDoc,
+  collection,
+  getFirestore,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZo8UjFHhEVf6r1rTk9_-EG8pC4cFDIjE",
+  authDomain: "read-me-for-you.firebaseapp.com",
+  projectId: "read-me-for-you",
+  storageBucket: "read-me-for-you.firebasestorage.app",
+  messagingSenderId: "1076387628259",
+  appId: "1:1076387628259:web:b710d5e7029950a51d31d6",
+  measurementId: "G-50P6H6H6C5",
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const lettersCollection = collection(db, "letters");
+
 const defaultLetters = [
   {
     author: "Maya",
@@ -145,10 +171,9 @@ const paperColor = document.querySelector("#paperColor");
 const themeSelect = document.querySelector("#themeSelect");
 const fontSelect = document.querySelector("#fontSelect");
 
-const storedLetters = JSON.parse(localStorage.getItem(storageKey) || "null");
-let letters = storedLetters || defaultLetters;
+let letters = defaultLetters;
 
-function saveLetters() {
+function saveLocalDrafts() {
   localStorage.setItem(storageKey, JSON.stringify(letters));
 }
 
@@ -171,6 +196,13 @@ function formatDate(date = new Date()) {
     day: "numeric",
     year: "numeric",
   }).format(date);
+}
+
+function formatFirebaseDate(value) {
+  if (!value) return formatDate();
+  if (typeof value === "string") return value;
+  if (value.toDate) return formatDate(value.toDate());
+  return formatDate(new Date(value));
 }
 
 function getLidColor(color) {
@@ -255,8 +287,8 @@ function readPhoto(file) {
       return;
     }
 
-    if (!file.type.startsWith("image/") || file.size > 1500000) {
-      alert("Please choose an image under 1.5 MB.");
+    if (!file.type.startsWith("image/") || file.size > 550000) {
+      alert("Please choose an image under 550 KB.");
       resolve("");
       return;
     }
@@ -313,10 +345,52 @@ form.addEventListener("submit", async (event) => {
   if (!letter.author || !letter.title || !letter.body) return;
 
   letters = [letter, ...letters];
-  saveLetters();
+  saveLocalDrafts();
   renderLetters();
-  form.reset();
-  closeComposer();
+
+  try {
+    await addDoc(lettersCollection, {
+      ...letter,
+      createdAt: serverTimestamp(),
+    });
+
+    form.reset();
+    closeComposer();
+  } catch (error) {
+    console.error("Could not save the letter online.", error);
+    alert("The online message wall is not ready yet. Please enable Firestore in Firebase, then try again.");
+  }
 });
 
 renderLetters();
+
+const sharedLettersQuery = query(lettersCollection, orderBy("createdAt", "desc"), limit(120));
+
+onSnapshot(
+  sharedLettersQuery,
+  (snapshot) => {
+    const sharedLetters = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        author: data.author || "Anonymous",
+        title: data.title || "Untitled",
+        body: data.body || "",
+        category: data.category || "Story",
+        color: data.color || "cream",
+        font: data.font || "handwritten",
+        date: formatFirebaseDate(data.createdAt || data.date),
+        url: data.url || "",
+        photo: data.photo || "",
+      };
+    });
+
+    letters = sharedLetters.length ? sharedLetters : defaultLetters;
+    renderLetters();
+  },
+  (error) => {
+    console.warn("Shared letters are not available yet.", error);
+    const localLetters = JSON.parse(localStorage.getItem(storageKey) || "null");
+    letters = localLetters || defaultLetters;
+    renderLetters();
+  },
+);
