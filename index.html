@@ -3,153 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>READ ME FOR YOU</title>
+    <title>DOWNLOAD IT FOR YOU</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;700;800&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playfair+Display:wght@600;700&family=Shadows+Into+Light&family=Special+Elite&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body data-theme="real">
-    <div class="app-shell">
-      <header class="top-bar">
-        <div>
-          <p class="eyebrow">Stories, emotions and advice from real people</p>
-          <h1>READ ME FOR YOU</h1>
-        </div>
-      </header>
+  <body>
+    <main class="downloader" aria-labelledby="pageTitle">
+      <section class="hero-panel">
+        <p class="welcome">DOWNLOAD IT FOR YOU</p>
 
-      <main class="wall" id="letterWall" aria-live="polite"></main>
-
-      <button class="create-button" id="openTools" title="Create letter" aria-label="Create letter">
-        <span>+</span>
-      </button>
-
-      <section class="toolkit" id="toolkit" aria-label="Letter toolkit">
-        <div class="toolkit-head">
-          <strong>Create letter</strong>
-          <button class="mini-button" id="closeTools" aria-label="Close tools">Close</button>
-        </div>
-        <button class="primary-button" id="writeMessage">Write Msg</button>
-        <label>
-          Mailbox color
-          <select id="paperColor">
-            <option value="cream">Cream</option>
-            <option value="rose">Rose</option>
-            <option value="mint">Mint</option>
-            <option value="sky">Sky</option>
-            <option value="lavender">Lavender</option>
-            <option value="kraft">Kraft</option>
-            <option value="charcoal">Charcoal</option>
-          </select>
-        </label>
-
-        <label>
-          Theme
-          <select id="themeSelect">
-            <option value="real">Real postcard wall</option>
-            <option value="cozy">Cozy cafe</option>
-            <option value="night">Night wall</option>
-            <option value="pastel">Soft pastel</option>
-            <option value="vintage">Vintage paper</option>
-            <option value="rainy">Rainy window</option>
-            <option value="forest">Forest notes</option>
-            <option value="mono">Ink and paper</option>
-          </select>
-        </label>
-
-        <label>
-          Font
-          <select id="fontSelect">
-            <option value="handwritten">Handwritten</option>
-            <option value="typewriter">Typewriter</option>
-            <option value="classic">Classic</option>
-            <option value="clean">Clean</option>
-            <option value="journal">Journal</option>
-            <option value="sketch">Sketch</option>
-            <option value="marker">Marker</option>
-          </select>
-        </label>
-      </section>
-    </div>
-
-    <div class="welcome modal is-open" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-      <div class="modal-card welcome-card">
-        <p class="eyebrow">Welcome in</p>
-        <h2 id="welcomeTitle">Leave a letter for someone who might need it.</h2>
-        <p>
-          Read strangers' stories, pin your own message, attach a link or photo, and keep the wall kind.
-        </p>
-        <button class="primary-button" id="enterWall">Enter the wall</button>
-      </div>
-    </div>
-
-    <div class="modal" id="composerModal" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
-      <form class="modal-card composer" id="letterForm">
-        <div class="form-head">
-          <div>
-            <p class="eyebrow">Write to the wall</p>
-            <h2 id="composerTitle">Pin a new letter</h2>
-          </div>
-          <button type="button" class="close-button" id="closeComposer" aria-label="Close">x</button>
-        </div>
-
-        <label>
-          Your name
-          <input id="authorName" maxlength="32" placeholder="Name shown below your letter" required />
-        </label>
-
-        <label>
-          Title
-          <input id="letterTitle" maxlength="48" placeholder="A tiny title for your letter" required />
-        </label>
-
-        <label>
-          Message
-          <textarea
-            id="letterBody"
-            maxlength="520"
-            placeholder="Share a story, advice, comfort, gratitude, or anything gentle..."
+        <form class="download-form" id="downloadForm">
+          <label class="url-label" for="videoUrl">Video URL</label>
+          <input
+            id="videoUrl"
+            class="url-input"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="PASTE THE URL HERE"
+            aria-describedby="statusText"
             required
-          ></textarea>
-        </label>
+          />
+          <button class="star-button" id="startButton" type="submit" aria-label="Start download">
+            <span class="star-icon" aria-hidden="true">✦</span>
+          </button>
+        </form>
 
-        <div class="field-grid">
-          <label>
-            Category
-            <select id="letterCategory">
-              <option>Story</option>
-              <option>Advice</option>
-              <option>Confession</option>
-              <option>Gratitude</option>
-              <option>Heartbreak</option>
-              <option>Motivation</option>
-            </select>
-          </label>
-
-          <label>
-            Link URL
-            <input id="letterUrl" type="url" placeholder="https://..." />
-          </label>
+        <div class="status" id="statusText" role="status" aria-live="polite">
+          Paste an Instagram Reel or YouTube Shorts link to begin.
         </div>
 
-        <label>
-          Photo
-          <input id="letterPhoto" type="file" accept="image/*" />
-        </label>
+        <section class="quality-panel" id="qualityPanel" aria-label="Choose download quality">
+          <p class="quality-title">Choose video quality</p>
+          <div class="quality-grid">
+            <button type="button" data-quality="144p">Low 144p</button>
+            <button type="button" data-quality="360p">Standard 360p</button>
+            <button type="button" data-quality="720p">High 720p</button>
+            <button type="button" data-quality="1080p">Full HD 1080p</button>
+          </div>
+        </section>
 
-        <p class="safety-note">Please avoid personal information. Keep letters kind, safe, and human.</p>
+        <p class="platforms" aria-label="Supported platforms">
+          <span>Instagram</span>
+          <span>YouTube</span>
+        </p>
+      </section>
+    </main>
 
-        <button class="primary-button" type="submit">Pin Letter</button>
-      </form>
-    </div>
+    <footer class="credit">created by Abhiram628266 [git]</footer>
 
-    <div class="modal" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
-      <article class="modal-card reader" id="readerContent"></article>
-    </div>
-
-    <script type="module" src="script.js"></script>
+    <script src="script.js"></script>
   </body>
 </html>
